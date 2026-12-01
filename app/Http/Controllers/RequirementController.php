@@ -17,17 +17,17 @@ use Illuminate\Support\Facades\Gate;
 class RequirementController extends Controller
 {
 
-public function history()
-{
-    if (!Gate::allows('is-client')) {
-        abort(403);
+    public function history()
+    {
+        if (!Gate::allows('is-client')) {
+            abort(403);
+        }
+
+        // Filtra los requerimientos por la clave foránea del cliente (ej. IdUsuario o cliente_id)
+        $requirements = Requirement::where('Idusers', Auth::id())->get();
+
+        return view('client.history', compact('requirements'));
     }
-
-    // Filtra los requerimientos por la clave foránea del cliente (ej. IdUsuario o cliente_id)
-    $requirements = Requirement::where('Idusers', Auth::id())->get();
-
-    return view('client.history', compact('requirements'));
-}
 
     public function create()
     {
@@ -46,12 +46,11 @@ public function history()
             'ArchivoAdjunto' => 'nullable|file|mimes:pdf,doc,docx,xlsx,png,jpg|max:2048',
         ]);
 
-        $nombreArchivo = null;
+        $nombreArchivo = null; // O usa '' si en la BD ArchivoAdjunto es NOT NULL y no quieres cambiar la tabla aún
 
-        if ($request->hasFile('ArchivoAdjunto')) {
+        if ($request->hasFile('ArchivoAdjunto')) { // Ajusta el nombre del input si es distinto
             $file = $request->file('ArchivoAdjunto');
             $nombreArchivo = time() . '_' . $file->getClientOriginalName();
-            // Guarda explícitamente en el disco público dentro de 'adjuntos'
             $file->storeAs('adjuntos', $nombreArchivo, 'public');
         }
 
@@ -62,6 +61,7 @@ public function history()
             'Prioridad'      => $request->Prioridad,
             'FechaCreacion'  => now()->toDateString(),
             'MedioRecepcion' => $request->MedioRecepcion,
+            // Recuerda incluir aquí también 'gmail_cliente' y 'telefono_cliente' cuando los envíes desde el formulario
         ]);
 
         session()->flash('success', '¡El requerimiento ha sido registrado exitosamente!');

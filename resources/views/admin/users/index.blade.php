@@ -36,7 +36,7 @@
             <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 gap-4">
                 <div>
                     <h1 class="text-2xl sm:text-3xl font-black text-white tracking-tight">Gestión Única de Usuarios</h1>
-                    <p class="text-slate-400 text-sm">Administra los roles y accesos desde un solo panel dinámico.</p>
+                    <p class="text-slate-400 text-sm">Administra los roles internos y accesos desde un solo panel dinámico.</p>
                 </div>
 
                 <button onclick="openCreateModal()" class="px-4 py-2 bg-gradient-to-r from-cyan-500 to-teal-500 hover:from-cyan-400 hover:to-teal-400 text-slate-950 font-black text-xs uppercase tracking-wider rounded-xl shadow-lg shadow-cyan-500/20 transition-all transform hover:scale-105">
@@ -54,6 +54,17 @@
             @if(session('error'))
                 <div class="mb-6 p-4 bg-red-500/10 border border-red-500/30 text-red-400 rounded-xl text-sm font-semibold">
                     ✕ {{ session('error') }}
+                </div>
+            @endif
+
+            @if($errors->any())
+                <div class="mb-6 p-4 bg-red-500/10 border border-red-500/30 text-red-400 rounded-xl text-sm">
+                    <p class="font-bold mb-1">✕ Revisa los datos del formulario:</p>
+                    <ul class="list-disc list-inside space-y-1 text-xs">
+                        @foreach($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
                 </div>
             @endif
 
@@ -88,12 +99,22 @@
                                     <td class="px-6 py-4 font-bold text-white">{{ $user->name }}</td>
                                     <td class="px-6 py-4 text-slate-400">{{ $user->email }}</td>
                                     <td class="px-6 py-4">
+                                        @php
+                                            $roleLabels = [
+                                                'admin' => 'Administrador',
+                                                'leader' => 'Líder de Proyecto',
+                                                'developer' => 'Desarrollador',
+                                                'auxiliar_operativo' => 'Auxiliar Operativo',
+                                            ];
+                                            $currentRole = $user->role ?? 'auxiliar_operativo';
+                                        @endphp
                                         <span class="px-2.5 py-1 text-xs font-bold uppercase rounded-lg border 
-                                            @if($user->role === 'admin') bg-purple-500/10 text-purple-400 border-purple-500/30
-                                            @elseif($user->role === 'leader') bg-blue-500/10 text-blue-400 border-blue-500/30
-                                            @elseif($user->role === 'developer') bg-emerald-500/10 text-emerald-400 border-emerald-500/30
+                                            @if($currentRole === 'admin') bg-purple-500/10 text-purple-400 border-purple-500/30
+                                            @elseif($currentRole === 'leader') bg-blue-500/10 text-blue-400 border-blue-500/30
+                                            @elseif($currentRole === 'developer') bg-emerald-500/10 text-emerald-400 border-emerald-500/30
+                                            @elseif($currentRole === 'auxiliar_operativo') bg-cyan-500/10 text-cyan-400 border-cyan-500/30
                                             @else bg-slate-800 text-slate-400 border-slate-700 @endif">
-                                            {{ $user->role ?? 'client' }}
+                                            {{ $roleLabels[$currentRole] ?? $currentRole }}
                                         </span>
                                     </td>
                                     <td class="px-6 py-4 text-right space-x-2">
@@ -141,7 +162,7 @@
                     <div>
                         <label class="block text-xs font-semibold text-slate-400 mb-1">Rol</label>
                         <select name="role" class="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-white text-sm focus:outline-none focus:border-cyan-500">
-                            <option value="client">Cliente</option>
+                            <option value="auxiliar_operativo">Auxiliar Operativo</option>
                             <option value="developer">Desarrollador</option>
                             <option value="leader">Líder de Proyecto</option>
                             <option value="admin">Administrador</option>
@@ -181,7 +202,7 @@
                     <div>
                         <label class="block text-xs font-semibold text-slate-400 mb-1">Rol</label>
                         <select id="edit_role" name="role" class="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-white text-sm focus:outline-none focus:border-cyan-500">
-                            <option value="client">Cliente</option>
+                            <option value="auxiliar_operativo">Auxiliar Operativo</option>
                             <option value="developer">Desarrollador</option>
                             <option value="leader">Líder de Proyecto</option>
                             <option value="admin">Administrador</option>
@@ -231,7 +252,9 @@
     function openEditModal(user) {
         document.getElementById('edit_name').value = user.name;
         document.getElementById('edit_email').value = user.email;
-        document.getElementById('edit_role').value = user.role || 'client';
+        document.getElementById('edit_role').value = (user.role === 'client' || user.role === 'gestor_apoyo' || !user.role)
+            ? 'auxiliar_operativo'
+            : user.role;
         
         // Usamos la ruta base actual para evitar romper la URL de subcarpeta de Apache
         document.getElementById('editForm').action = `users/${user.id}`;

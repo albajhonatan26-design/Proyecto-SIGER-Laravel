@@ -10,7 +10,7 @@ class Requirement extends Model
     use HasFactory;
 
     protected $table = 'Requerimiento';
-    protected $primaryKey = 'IdRequerimiento'; 
+    protected $primaryKey = 'IdRequerimiento';
 
     public $timestamps = false;
     const CREATED_AT = 'FechaCreacion';
@@ -21,18 +21,30 @@ class Requirement extends Model
         'ArchivoAdjunto',
         'Prioridad',
         'FechaCreacion',
-        'MedioRecepcion',
+        'MedioRecepcion', // whatsapp | correo | telefono
         'developer_id',
         'Estado',
+        'gmail_cliente',
+        'telefono_cliente',
     ];
 
-    // Relación con el cliente/usuario que creó el requerimiento (Solicitante)
-    public function client()
+  // Relación con el usuario interno (ej. auxiliar_operativo) que registró el requerimiento
+    public function auxiliarOperativo()
     {
         return $this->belongsTo(User::class, 'Idusers', 'id');
     }
 
-    // Alias para la relación del solicitante (garantiza compatibilidad con $requerimiento->usuario)
+    // Alias para mantener compatibilidad con llamadas anteriores
+    public function gestorApoyo()
+    {
+        return $this->auxiliarOperativo();
+    }
+
+    public function client()
+    {
+        return $this->auxiliarOperativo();
+    }
+    // Alias para la relación del usuario solicitante/registrador ($requerimiento->usuario)
     public function usuario()
     {
         return $this->belongsTo(User::class, 'Idusers', 'id');
