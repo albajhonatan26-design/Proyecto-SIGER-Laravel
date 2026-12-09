@@ -33,7 +33,7 @@ class AppServiceProvider extends ServiceProvider
         // Desarrollador: Trabaja en requerimientos asignados
         Gate::define('is-developer', fn(User $user) => $user->role === 'developer');
         
-        // Cliente: Crea requerimientos
-        Gate::define('is-client', fn(User $user) => $user->role === 'client');
+      // Auxiliar Operativo: Registra requerimientos de los clientes
+        Gate::define('is-auxiliar-operativo', fn(User $user) => $user->role === 'auxiliar_operativo');
     }
 }

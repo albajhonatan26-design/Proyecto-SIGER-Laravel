@@ -1,76 +1,165 @@
-<x-app-layout>
-    <style>
-        /* Forzar el color azul en el navbar superior y sus bordes */
-        nav, .bg-gray-800, .bg-slate-800 {
-            background-color: #0f172a !important; /* Ajusta el tono azul según prefieras: #0b1329, #0f172a o #1e293b */
-        }
-    </style>
+<!-- VISTA HISTORIAL DESARROLLADOR -->
+<x-guest-layout>
+    <div class="min-h-screen w-full flex flex-col justify-between bg-slate-950 text-slate-100 font-sans relative overflow-x-hidden">
 
-    <div class="py-12 bg-[#030712] min-h-screen text-slate-100 font-sans">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
+        <!-- Efectos de Fondo Luminosos -->
+        <div class="absolute -top-40 -left-40 w-96 h-96 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-40 -right-40 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
 
-            <!-- Navegación de pestañas -->
-            <div class="flex items-center space-x-3 bg-slate-900/60 p-2 rounded-2xl border border-slate-800 w-fit">
+        <!-- Navbar Superior -->
+        <nav aria-label="Navegación principal"
+             class="relative z-10 w-full bg-slate-900/95 backdrop-blur-md border-b border-slate-800 shadow-xl shadow-black/40 text-slate-100">
+            <div class="max-w-7xl mx-auto px-6 sm:px-10 py-3.5 flex flex-col lg:flex-row lg:flex-nowrap justify-between items-center gap-4">
+
+                <!-- Marca / Identidad -->
                 <a href="{{ route('requirements.assigned') }}"
-                    class="px-4 py-2 rounded-xl text-sm font-medium transition-all duration-200 {{ request()->routeIs('requirements.assigned') ? 'bg-slate-800 text-white border border-slate-700 shadow-lg' : 'text-slate-400 hover:text-white hover:bg-slate-800/50' }}">
-                    💻 Mis Asignaciones
+                   class="group flex items-center gap-3 no-underline shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500 rounded-xl">
+                    <div class="w-9 h-9 bg-cyan-500 rounded-xl flex items-center justify-center text-slate-950 font-black text-base shadow-md shadow-cyan-500/20 group-hover:scale-105 group-hover:bg-cyan-400 transition-all duration-200">
+                        S
+                    </div>
+                    <div class="flex flex-col leading-none">
+                        <span class="text-lg font-black tracking-wider text-white">SIGER</span>
+                        <span class="text-[10px] font-semibold uppercase tracking-widest text-cyan-400 mt-0.5">Dev</span>
+                    </div>
                 </a>
-                <a href="{{ route('developer.requirements.history') }}"
-                    class="px-4 py-2 rounded-xl text-sm font-medium transition-all duration-200 bg-slate-800 text-white border border-slate-700 shadow-lg">
-                    📜 Historial de Requerimientos
-                </a>
+
+                <!-- Navegación del Desarrollador -->
+                <div class="flex flex-wrap lg:flex-nowrap items-center justify-center gap-1.5 text-xs sm:text-sm font-medium">
+                    <a href="{{ route('requirements.assigned') }}"
+                       class="{{ request()->routeIs('requirements.assigned') ? 'bg-slate-800 text-cyan-400 border-cyan-500/40' : 'text-slate-300 hover:text-white hover:bg-slate-800/80 border-transparent hover:border-slate-700/70' }} px-3.5 py-2 rounded-xl border transition-all duration-150 no-underline inline-flex items-center gap-2 whitespace-nowrap">
+                        <svg class="w-4 h-4 text-cyan-400/90 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 7.5l3 2.25-3 2.25m4.5 0h3m-9 8.25h13.5A2.25 2.25 0 0021 18V6a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 003 6v12a2.25 2.25 0 002.25 2.25z" />
+                        </svg>
+                        <span>Mis Asignaciones</span>
+                    </a>
+
+                    <a href="{{ route('developer.requirements.history') }}"
+                       class="{{ request()->routeIs('developer.requirements.history') || request()->routeIs('requirements.history') ? 'bg-slate-800 text-cyan-400 border-cyan-500/40' : 'text-slate-300 hover:text-white hover:bg-slate-800/80 border-transparent hover:border-slate-700/70' }} px-3.5 py-2 rounded-xl border transition-all duration-150 no-underline inline-flex items-center gap-2 whitespace-nowrap">
+                        <svg class="w-4 h-4 text-cyan-400/90 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        <span>Historial de Requerimientos</span>
+                    </a>
+                </div>
+
+                <!-- Usuario + Rol y Cierre de Sesión -->
+                <div class="flex items-center gap-2.5 shrink-0">
+                    <a href="{{ Route::has('profile.edit') ? route('profile.edit') : url('/profile') }}"
+                       title="Ver y editar perfil"
+                       class="{{ request()->routeIs('profile.*') ? 'border-cyan-500/60 text-cyan-400 bg-slate-800' : 'bg-slate-800/80 border-slate-700/60 hover:border-cyan-500/50 hover:bg-slate-800 text-slate-200 hover:text-cyan-400' }} inline-flex items-center gap-2.5 px-3.5 py-2 rounded-xl border transition-all duration-200 group no-underline shadow-sm whitespace-nowrap">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 shadow-sm shadow-emerald-500/50 shrink-0"></span>
+                        <span class="text-xs font-bold tracking-wide max-w-[150px] truncate">
+                            {{ Auth::user()->name }}
+                        </span>
+                        <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+                            Desarrollador
+                        </span>
+                    </a>
+
+                    <form method="POST" action="{{ route('logout') }}" class="m-0">
+                        @csrf
+                        <button type="submit"
+                                class="bg-red-500/10 text-red-400 hover:bg-red-500 hover:text-white border border-red-500/30 hover:border-red-500 px-3.5 py-2 rounded-xl font-bold text-xs uppercase cursor-pointer transition-all duration-200 tracking-wider inline-flex items-center gap-1.5 whitespace-nowrap">
+                            <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" />
+                            </svg>
+                            <span>Cerrar Sesión</span>
+                        </button>
+                    </form>
+                </div>
+
             </div>
+        </nav>
+
+        <!-- Contenido Principal -->
+        <main class="relative z-10 max-w-7xl mx-auto px-6 sm:px-10 py-10 w-full flex-grow flex flex-col space-y-7">
+
+            @php
+                $listaHistorial = collect($historyRequirements ?? []);
+                $totalHistorial = $listaHistorial->count();
+            @endphp
 
             <!-- Encabezado -->
-            <div class="flex items-center space-x-3">
-                <span class="text-xs bg-emerald-500/10 text-emerald-400 px-3 py-1 rounded-full border border-emerald-500/20 font-semibold">
-                    Área de Desarrollo
-                </span>
-            </div>
-            <h1 class="text-3xl font-bold text-white tracking-tight">Historial de Requerimientos Finalizados</h1>
+            <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 pb-5 border-b border-slate-800/90">
+                <div>
+                    <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold text-emerald-300 bg-emerald-950/60 border border-emerald-700/60 mb-3">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400"></span> Área de Desarrollo · SIGER
+                    </span>
+                    <h1 class="text-2xl sm:text-4xl font-black text-white tracking-tight">
+                        Historial de Requerimientos <span class="bg-gradient-to-r from-cyan-400 to-emerald-400 bg-clip-text text-transparent">Finalizados</span>
+                    </h1>
+                    <p class="text-slate-400 text-sm mt-1">
+                        Consulta los requerimientos completados y las observaciones registradas en cada entrega.
+                    </p>
+                </div>
 
-            <!-- Tabla de Requerimientos Finalizados -->
-            <div class="bg-slate-900/80 border border-slate-800 rounded-2xl overflow-hidden shadow-2xl backdrop-blur-xl">
+                <div class="px-3.5 py-2 rounded-xl bg-slate-900/80 border border-slate-800 text-xs font-mono text-emerald-300 shrink-0">
+                    Finalizados: <span class="font-bold text-white">{{ $totalHistorial }}</span>
+                </div>
+            </div>
+
+            <!-- Tabla de Requerimientos Finalizados con Profundidad Visual -->
+            <div class="bg-gradient-to-b from-slate-900/95 to-slate-950/95 backdrop-blur-2xl border border-slate-800 rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.65)] ring-1 ring-white/5 overflow-hidden">
                 <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse text-sm">
+                    <table class="w-full text-left border-collapse text-xs sm:text-sm">
                         <thead>
-                            <tr class="border-b border-slate-800 text-xs font-semibold text-slate-400 uppercase tracking-wider bg-slate-950/40">
-                                <th class="p-4">Requerimiento</th>
-                                <th class="p-4">Fecha Inicio</th>
-                                <th class="p-4">Estado</th>
-                                <th class="p-4">Observación / Novedad</th>
+                            <tr class="bg-gradient-to-r from-slate-950 via-slate-900 to-slate-950 border-b border-slate-800 text-[11px] font-black text-cyan-300/90 uppercase tracking-wider">
+                                <th class="px-6 py-4">Empresa</th>
+                                <th class="px-6 py-4">Requerimiento</th>
+                                <th class="px-6 py-4">Fecha Inicio</th>
+                                <th class="px-6 py-4">Estado</th>
+                                <th class="px-6 py-4">Observación / Novedad</th>
                             </tr>
                         </thead>
-                        <tbody class="divide-y divide-slate-800/60">
-                            @forelse($historyRequirements as $item)
-                            <tr class="hover:bg-slate-800/30 transition-colors">
-                                <td class="p-4 font-bold text-white">
-                                    {{ $item->requerimiento->Descripcion ?? $item->requerimiento->descripcion ?? 'Sin descripción' }}
-                                </td>
-                                <td class="p-4 text-slate-400 font-mono">
-                                    {{ $item->FechaInicio }}
-                                </td>
-                                <td class="p-4">
-                                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                                        {{ $item->Estado }}
-                                    </span>
-                                </td>
-                                <td class="p-4 text-slate-300">
-                                    {{ $item->Observacion ?? 'Sin observaciones' }}
-                                </td>
-                            </tr>
+                        <tbody class="divide-y divide-slate-800/80">
+                            @forelse($listaHistorial as $item)
+                                @php
+                                    $req = $item->requerimiento;
+                                    $empresaNombre = $req->empresaDependencia
+                                        ?? ($req->EmpresaDependencia
+                                        ?? 'Empresa sin registrar');
+                                    $descripcionReq = $req->Descripcion
+                                        ?? ($req->descripcion
+                                        ?? ($req->Nombre ?? 'Sin descripción'));
+                                    $rowBg = $loop->even ? 'bg-slate-900/35' : 'bg-slate-950/30';
+                                @endphp
+                                <tr class="{{ $rowBg }} hover:bg-slate-800/65 transition-colors group">
+                                    <td class="px-6 py-4 font-bold text-cyan-300 whitespace-nowrap border-l-2 border-transparent group-hover:border-cyan-400 transition-colors">
+                                        {{ $empresaNombre }}
+                                    </td>
+                                    <td class="px-6 py-4 font-semibold text-white max-w-md">
+                                        <p class="line-clamp-2">{{ $descripcionReq }}</p>
+                                    </td>
+                                    <td class="px-6 py-4 text-slate-400 font-mono text-xs whitespace-nowrap">
+                                        {{ $item->FechaInicio ?? '-' }}
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                                            {{ $item->Estado }}
+                                        </span>
+                                    </td>
+                                    <td class="px-6 py-4 text-slate-300 max-w-sm">
+                                        <p class="line-clamp-2">{{ $item->Observacion ?? 'Sin observaciones' }}</p>
+                                    </td>
+                                </tr>
                             @empty
-                            <tr>
-                                <td colspan="4" class="p-8 text-center text-slate-500">
-                                    No tienes requerimientos finalizados en el historial.
-                                </td>
-                            </tr>
+                                <tr>
+                                    <td colspan="5" class="px-6 py-10 text-center text-slate-400 text-sm">
+                                        No tienes requerimientos finalizados en el historial.
+                                    </td>
+                                </tr>
                             @endforelse
                         </tbody>
                     </table>
                 </div>
             </div>
 
-        </div>
+        </main>
+
+        <!-- Pie de página -->
+        <footer class="relative z-10 text-center py-5 text-xs font-medium text-slate-500 border-t border-slate-800/80 bg-slate-950/80 backdrop-blur-md">
+            © {{ date('Y') }} SIGER · Sistemas GYG — Todos los derechos reservados.
+        </footer>
+
     </div>
-</x-app-layout>
+</x-guest-layout>

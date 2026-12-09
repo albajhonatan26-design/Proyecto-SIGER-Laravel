@@ -18,17 +18,18 @@ class Requirement extends Model
     protected $fillable = [
         'Idusers',
         'Descripcion',
+        'empresaDependencia',
         'ArchivoAdjunto',
         'Prioridad',
         'FechaCreacion',
-        'MedioRecepcion', // whatsapp | correo | telefono
+        'MedioRecepcion', // WhatsApp | Correo | Telefono
         'developer_id',
         'Estado',
         'gmail_cliente',
         'telefono_cliente',
     ];
 
-  // Relación con el usuario interno (ej. auxiliar_operativo) que registró el requerimiento
+    // Relación con el usuario interno (ej. auxiliar_operativo) que registró el requerimiento
     public function auxiliarOperativo()
     {
         return $this->belongsTo(User::class, 'Idusers', 'id');
@@ -44,6 +45,7 @@ class Requirement extends Model
     {
         return $this->auxiliarOperativo();
     }
+
     // Alias para la relación del usuario solicitante/registrador ($requerimiento->usuario)
     public function usuario()
     {

@@ -22,6 +22,8 @@ class User extends Authenticatable
         'email',
         'password',
         'role',
+        'gmail_email',
+        'gmail_refresh_token',
     ];
 
     /**
@@ -32,6 +34,8 @@ class User extends Authenticatable
     protected $hidden = [
         'password',
         'remember_token',
+        'gmail_email',
+        'gmail_refresh_token',
     ];
 
     /**

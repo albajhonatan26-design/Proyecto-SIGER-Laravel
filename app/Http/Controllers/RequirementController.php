@@ -6,32 +6,76 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Gate;
+use Google\Client as GoogleClient;
+use Google\Service\Gmail as GoogleServiceGmail;
 use App\Models\Requirement;
 use App\Models\User;
 use App\Models\DesarrolloRequerimiento;
 use App\Models\EntregaRequerimiento;
 use App\Mail\RequerimientoFinalizadoMail;
-use Illuminate\Support\Facades\Gate;
-
 
 class RequirementController extends Controller
 {
-
     public function history()
     {
-        if (!Gate::allows('is-client')) {
+        if (!Gate::allows('is-auxiliar-operativo')) {
             abort(403);
         }
 
-        // Filtra los requerimientos por la clave foránea del cliente (ej. IdUsuario o cliente_id)
         $requirements = Requirement::where('Idusers', Auth::id())->get();
 
-        return view('client.history', compact('requirements'));
+        return view('auxiliar-operativo.history', compact('requirements'));
     }
 
     public function create()
     {
-        return view('requerimiento.create');
+        $incomingEmails = [];
+        $user = Auth::user();
+
+        try {
+            $refreshToken = $user?->gmail_refresh_token;
+
+            if ($refreshToken) {
+                $client = new GoogleClient();
+                $client->setClientId(env('GMAIL_CLIENT_ID'));
+                $client->setClientSecret(env('GMAIL_CLIENT_SECRET'));
+                $client->setAccessType('offline');
+                $client->refreshToken($refreshToken);
+
+                $service = new GoogleServiceGmail($client);
+                $messagesResponse = $service->users_messages->listUsersMessages('me', [
+                    'maxResults' => 10,
+                    'q'          => 'in:inbox',
+                ]);
+
+                foreach ($messagesResponse->getMessages() ?? [] as $msg) {
+                    $detail = $service->users_messages->get('me', $msg->getId(), [
+                        'format'          => 'metadata',
+                        'metadataHeaders' => ['From', 'Subject'],
+                    ]);
+
+                    $headers = collect($detail->getPayload()->getHeaders() ?? []);
+                    $fromHeader = optional($headers->firstWhere('name', 'From'))->getValue() ?? '';
+                    $subject = optional($headers->firstWhere('name', 'Subject'))->getValue() ?? '(Sin asunto)';
+
+                    preg_match('/<([^>]+)>/', $fromHeader, $matches);
+                    $email = $matches[1] ?? trim($fromHeader);
+
+                    $incomingEmails[] = [
+                        'email'   => $email,
+                        'empresa' => trim(preg_replace('/<[^>]+>/', '', $fromHeader)) ?: $email,
+                        'subject' => $subject,
+                        'body'    => html_entity_decode($detail->getSnippet() ?? '', ENT_QUOTES | ENT_HTML5, 'UTF-8'),
+                    ];
+                }
+            }
+        } catch (\Throwable $e) {
+            report($e);
+            $incomingEmails = [];
+        }
+
+        return view('requerimiento.create', compact('incomingEmails', 'user'));
     }
 
     /**
@@ -39,35 +83,37 @@ class RequirementController extends Controller
      */
     public function store(Request $request)
     {
-        $request->validate([
-            'Descripcion'    => 'required|string',
-            'Prioridad'      => 'required|string',
-            'MedioRecepcion' => 'required|string',
-            'ArchivoAdjunto' => 'nullable|file|mimes:pdf,doc,docx,xlsx,png,jpg|max:2048',
+        $validated = $request->validate([
+            'Descripcion'        => ['required', 'string'],
+            'EmpresaDependencia' => ['required', 'string', 'max:150'],
+            'Prioridad'          => ['required', 'in:Alta,Media,Baja'],
+            'MedioRecepcion'     => ['required', 'in:WhatsApp,Correo,Telefono'],
+            'ContactoOrigen'     => ['nullable', 'string', 'max:50'],
+            'CorreoBandeja'      => ['nullable', 'email', 'max:150'],
+            'ArchivoAdjunto'     => ['nullable', 'file', 'mimes:pdf,doc,docx,xlsx,png,jpg|max:2048'],
         ]);
 
-        $nombreArchivo = null; // O usa '' si en la BD ArchivoAdjunto es NOT NULL y no quieres cambiar la tabla aún
+        $nombreArchivo = null;
 
-        if ($request->hasFile('ArchivoAdjunto')) { // Ajusta el nombre del input si es distinto
+        if ($request->hasFile('ArchivoAdjunto')) {
             $file = $request->file('ArchivoAdjunto');
             $nombreArchivo = time() . '_' . $file->getClientOriginalName();
             $file->storeAs('adjuntos', $nombreArchivo, 'public');
         }
 
+        $medio = $validated['MedioRecepcion'];
+
         DB::table('Requerimiento')->insert([
-            'Idusers'        => Auth::id(),
-            'Descripcion'    => $request->Descripcion,
-            'ArchivoAdjunto' => $nombreArchivo,
-            'Prioridad'      => $request->Prioridad,
-            'FechaCreacion'  => now()->toDateString(),
-            'MedioRecepcion' => $request->MedioRecepcion,
-            // Recuerda incluir aquí también 'gmail_cliente' y 'telefono_cliente' cuando los envíes desde el formulario
+            'Idusers'            => Auth::id(),
+            'Descripcion'        => $validated['Descripcion'],
+            'empresaDependencia' => $validated['EmpresaDependencia'],
+            'ArchivoAdjunto'     => $nombreArchivo,
+            'Prioridad'          => $validated['Prioridad'],
+            'FechaCreacion'      => now()->toDateString(),
+            'medioRecepcion'     => $medio,
         ]);
 
-        session()->flash('success', '¡El requerimiento ha sido registrado exitosamente!');
-        session()->save();
-
-        return redirect()->to(url('/dashboard'));
+        return back()->with('success', '¡El requerimiento ha sido registrado exitosamente!');
     }
 
     /**
@@ -122,7 +168,6 @@ class RequirementController extends Controller
 
         return view('developer.history', compact('historyRequirements'));
     }
-
 
     /**
      * Métodos alias para asignación de desarrollador.

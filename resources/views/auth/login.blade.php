@@ -1,50 +1,59 @@
 <x-guest-layout>
-    <div class="relative min-h-screen w-full flex flex-col justify-between bg-[#030712] text-gray-100 font-sans antialiased bg-[radial-gradient(at_0%_0%,rgba(14,165,233,0.12)_0px,transparent_50%),radial-gradient(at_100%_100%,rgba(16,185,129,0.08)_0px,transparent_50%),radial-gradient(at_50%_50%,rgba(30,41,59,0.5)_0px,transparent_100%)] before:content-[''] before:absolute before:inset-0 before:bg-[linear-gradient(rgba(255,255,255,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.03)_1px,transparent_1px)] before:bg-[size:40px_40px] before:pointer-events-none before:z-10 [&>*]:relative [&>*]:z-20">
+    <div
+        class="relative min-h-screen w-full flex flex-col justify-between bg-slate-950 text-slate-100 font-sans antialiased overflow-x-hidden">
 
-        <!-- Header / Navbar -->
-        <header class="relative z-10 flex items-center justify-between px-6 lg:px-20 py-5 bg-gray-950/80 backdrop-blur-md border-b border-gray-800/80">
-            <a href="{{ url('/') }}" class="flex items-center gap-3 text-2xl font-extrabold tracking-wider text-white">
-                <span class="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-500 to-cyan-500 text-gray-950 flex items-center justify-center font-black text-sm shadow-lg shadow-emerald-500/20">
-                    S
-                </span>
-                SIGER
-            </a>
+        <!-- Efectos de Fondo Luminosos -->
+        <div class="absolute -top-40 -left-40 w-96 h-96 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-40 -right-40 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none">
+        </div>
 
-            @if (Route::has('register'))
-                <a href="{{ route('register') }}" class="inline-flex items-center justify-center px-4 py-2 rounded-lg text-sm font-semibold text-gray-300 bg-gray-900 border border-gray-700 hover:bg-gray-800 hover:border-gray-600 hover:text-white transition-all duration-200 shadow-sm">
-                    REGISTRARSE
-                </a>
-            @endif
-        </header>
-
-        <!-- Formulario Login -->
+        <!-- Formulario Login Centrado -->
         <main class="relative z-10 flex-grow flex items-center justify-center px-4 py-12">
-            <div class="w-full max-w-md bg-gray-900/90 border border-gray-800 rounded-2xl p-8 shadow-2xl backdrop-blur-xl">
-                
+            <div
+                class="w-full max-w-md rounded-2xl border border-slate-800/90 bg-slate-900/80 p-8 shadow-[0_25px_70px_rgba(0,0,0,0.65)] ring-1 ring-white/5 backdrop-blur-2xl">
+
                 <div class="text-center mb-8">
-                    <h1 class="text-2xl font-extrabold text-white tracking-tight">Iniciar Sesión</h1>
-                    <p class="text-sm text-gray-400 mt-1">Ingresa tus credenciales para acceder a SIGER</p>
+                    <a href="" 
+                        class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-cyan-400 via-teal-400 to-emerald-500 text-lg font-black text-slate-950 shadow-lg shadow-cyan-500/20 no-underline transition-transform duration-200 hover:scale-105 hover:ring-2 hover:ring-cyan-400/50">
+                        S
+                    </a>
+                    <h1 class="text-2xl font-black text-white tracking-tight">Iniciar Sesión</h1>
+                    <p class="text-sm text-slate-400 mt-1">Ingresa tus credenciales para acceder a SIGER</p>
                 </div>
 
-                <!-- Mensaje de Status / Éxito -->
                 @if (session('status'))
-                    <div class="mb-6 p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-sm font-medium">
-                        ✓ {{ session('status') }}
+                    <div
+                        class="mb-6 flex items-center gap-2.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-sm font-medium text-emerald-300">
+                        <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" viewBox="0 0 24 24"
+                            stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        <span>{{ session('status') }}</span>
                     </div>
                 @endif
 
                 @if (session('success'))
-                    <div class="mb-6 p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-sm font-medium">
-                        ✓ {{ session('success') }}
+                    <div
+                        class="mb-6 flex items-center gap-2.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-sm font-medium text-emerald-300">
+                        <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" viewBox="0 0 24 24"
+                            stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        <span>{{ session('success') }}</span>
                     </div>
                 @endif
 
-                <!-- Mensaje de Errores -->
                 @if ($errors->any())
-                    <div class="mb-6 p-4 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-sm font-medium">
+                    <div
+                        class="mb-6 rounded-xl border border-rose-500/30 bg-rose-500/10 p-4 text-sm font-medium text-rose-300">
                         <ul class="space-y-1">
                             @foreach ($errors->all() as $error)
-                                <li>⚠ {{ $error }}</li>
+                                <li class="flex items-center gap-2">
+                                    <span class="h-1.5 w-1.5 rounded-full bg-rose-400 shrink-0"></span>
+                                    <span>{{ $error }}</span>
+                                </li>
                             @endforeach
                         </ul>
                     </div>
@@ -53,71 +62,67 @@
                 <form method="POST" action="{{ route('login') }}" class="space-y-5">
                     @csrf
 
-                    <!-- Email -->
                     <div>
-                        <label for="email" class="sr-only">Correo electrónico</label>
+                        <label for="email"
+                            class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+                            Correo electrónico
+                        </label>
                         <div class="relative">
-                            <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none text-gray-500">
-                                ✉
+                            <span
+                                class="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none text-slate-500">
+                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                                    stroke-width="1.75" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                        d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
+                                </svg>
                             </span>
-                            <input type="email" 
-                                   id="email"
-                                   name="email" 
-                                   value="{{ old('email') }}" 
-                                   placeholder="Correo electrónico" 
-                                   required 
-                                   autofocus 
-                                   class="w-full pl-10 pr-4 py-3 bg-gray-950 border border-gray-800 rounded-xl text-gray-100 placeholder-gray-500 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 text-sm transition duration-200" />
+                            <input type="email" id="email" name="email" value="{{ old('email') }}"
+                                placeholder="correo@empresa.com" required autofocus
+                                class="w-full pl-10 pr-4 py-3 bg-slate-950/90 border border-slate-800 rounded-xl text-slate-100 placeholder-slate-500 focus:outline-none focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 text-sm transition duration-200" />
                         </div>
                     </div>
 
-                    <!-- Password -->
                     <div>
-                        <label for="password" class="sr-only">Contraseña</label>
+                        <label for="password"
+                            class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+                            Contraseña
+                        </label>
                         <div class="relative">
-                            <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none text-gray-500">
-                                🔒
+                            <span
+                                class="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none text-slate-500">
+                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                                    stroke-width="1.75" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                        d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+                                </svg>
                             </span>
-                            <input type="password" 
-                                   id="password"
-                                   name="password" 
-                                   placeholder="Contraseña" 
-                                   required 
-                                   class="w-full pl-10 pr-4 py-3 bg-gray-950 border border-gray-800 rounded-xl text-gray-100 placeholder-gray-500 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 text-sm transition duration-200" />
+                            <input type="password" id="password" name="password" placeholder="••••••••" required
+                                class="w-full pl-10 pr-4 py-3 bg-slate-950/90 border border-slate-800 rounded-xl text-slate-100 placeholder-slate-500 focus:outline-none focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 text-sm transition duration-200" />
                         </div>
                     </div>
 
-                    <!-- Botón Ingresar -->
-                    <button type="submit" class="w-full py-3 px-4 bg-emerald-500 hover:bg-emerald-600 text-gray-950 font-bold text-sm rounded-xl transition duration-200 shadow-lg shadow-emerald-500/20 active:scale-[0.98]">
+                    <button type="submit"
+                        class="w-full py-3 px-4 bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-slate-950 font-extrabold text-sm uppercase tracking-wider rounded-xl transition duration-200 shadow-lg shadow-cyan-500/20 hover:shadow-cyan-400/35 active:scale-[0.99] cursor-pointer">
                         INGRESAR
                     </button>
                 </form>
 
-                <!-- Footer Links -->
-                <div class="mt-6 text-center space-y-2 text-xs">
-                    @if (Route::has('password.request'))
-                        <div>
-                            <a href="{{ route('password.request') }}" class="text-gray-400 hover:text-emerald-400 transition-colors">
-                                ¿Olvidaste tu contraseña?
-                            </a>
-                        </div>
-                    @endif
-
-                    @if (Route::has('register'))
-                        <div>
-                            <a href="{{ route('register') }}" class="text-gray-400 hover:text-emerald-400 transition-colors">
-                                ¿No tienes cuenta? <span class="font-semibold text-emerald-500">Regístrate aquí</span>
-                            </a>
-                        </div>
-                    @endif
-                </div>
+                @if (Route::has('password.request'))
+                    <div class="mt-6 text-center text-xs">
+                        <a href="{{ route('password.request') }}"
+                            class="text-slate-400 hover:text-cyan-400 no-underline transition-colors">
+                            ¿Olvidaste tu contraseña?
+                        </a>
+                    </div>
+                @endif
 
             </div>
         </main>
 
         <!-- Footer -->
-        <footer class="relative z-10 py-6 text-center text-xs text-gray-600 border-t border-gray-900 bg-gray-950">
-            &copy; {{ date('Y') }} SIGER - Todos los derechos reservados.
+        <footer
+            class="relative z-10 py-5 text-center text-xs font-medium text-slate-500 border-t border-slate-800/80 bg-slate-950/90 backdrop-blur-md">
+            © {{ date('Y') }} SIGER · Sistemas GYG — Todos los derechos reservados.
         </footer>
 
     </div>
